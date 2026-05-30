@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="note-detail">
+  <div class="note-header">
+    <h1>{{ note['title'] }}</h1>
+    <div class="actions">
+      <a class="btn btn-light" href="{{ url_for('edit_note', note_id=note['id']) }}">Edit</a>
+      <form action="{{ url_for('remove_note', note_id=note['id']) }}" method="post"
+            onsubmit="return confirm('Delete this note?');" style="display:inline;">
+        <button class="btn btn-danger" type="submit">Delete</button>
+      </form>
+    </div>
+  </div>
+  <span class="date">Created {{ note['created_at'] }} &middot; Updated {{ note['updated_at'] }}</span>
+
+  <section class="block">
+    <h2>Note</h2>
+    <p class="content">{{ note['content'] }}</p>
+  </section>
+
+  <section class="ai-bar">
+    <span class="ai-label">🧞 AI tools:</span>
+    <form action="{{ url_for('run_ai', note_id=note['id'], action='title') }}" method="post"><button class="btn btn-ai">Generate Title</button></form>
+    <form action="{{ url_for('run_ai', note_id=note['id'], action='summary') }}" method="post"><button class="btn btn-ai">Summarize</button></form>
+    <form action="{{ url_for('run_ai', note_id=note['id'], action='concepts') }}" method="post"><button class="btn btn-ai">Key Concepts</button></form>
+    <form action="{{ url_for('run_ai', note_id=note['id'], action='tags') }}" method="post"><button class="btn btn-ai">Generate Tags</button></form>
+    <form action="{{ url_for('make_quiz', note_id=note['id']) }}" method="post"><button class="btn btn-ai">Make Quiz</button></form>
+  </section>
+
+  {% if note['summary'] %}
+  <section class="block ai-result">
+    <h2>AI Summary</h2>
+    <p>{{ note['summary'] }}</p>
+  </section>
+  {% endif %}
+
+  {% if note['key_concepts'] %}
+  <section class="block ai-result">
+    <h2>Key Concepts</h2>
+    <pre class="concepts">{{ note['key_concepts'] }}</pre>
+  </section>
+  {% endif %}
+
+  {% if note['tags'] %}
+  <section class="block ai-result">
+    <h2>Tags</h2>
+    <div class="tags">
+      {% for tag in note['tags'].split(',') %}<span class="tag">{{ tag.strip() }}</span>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if quiz %}
+  <section class="block ai-result">
+    <h2>AI-Generated Quiz</h2>
+    {% for q in quiz %}
+      <div class="quiz-q">
+        <p class="q-text"><strong>Q{{ loop.index }}.</strong> {{ q['question'] }}</p>
+        <ul class="options">
+          {% for opt in q['options'] %}<li>{{ opt }}</li>{% endfor %}
+        </ul>
+        <details><summary>Show answer</summary><p class="answer">Correct answer: {{ q['answer'] }}</p></details>
+      </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <section class="block">
+    <h2>Ask NoteGenie about this note</h2>
+    <form action="{{ url_for('ask_note', note_id=note['id']) }}" method="post" class="ask-form">
+      <input type="text" name="question" placeholder="e.g. What is the main idea?" required>
+      <button class="btn btn-ai" type="submit">Ask</button>
+    </form>
+    {% if answer %}<div class="ai-result"><strong>Answer:</strong> {{ answer }}</div>{% endif %}
+  </section>
+
+  <a class="btn btn-light" href="{{ url_for('index') }}">&larr; Back to all notes</a>
+</div>
+
+{% endblock %}

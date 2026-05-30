@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero">
+  <h1>Your notes, made smarter.</h1>
+  <p>NoteGenie stores your study notes and uses AI to summarize them, pull out
+     key concepts, generate quizzes, and answer your questions.</p>
+  <span class="stat">{{ total }} note{{ '' if total == 1 else 's' }} saved</span>
+</section>
+
+<form class="search" action="{{ url_for('index') }}" method="get">
+  <input type="text" name="q" placeholder="Search by title, content, or tag..." value="{{ query }}">
+  <button class="btn" type="submit">Search</button>
+  {% if query %}<a class="btn btn-light" href="{{ url_for('index') }}">Clear</a>{% endif %}
+</form>
+
+{% if notes %}
+  <div class="note-list">
+    {% for note in notes %}
+      <a class="note-card" href="{{ url_for('view_note', note_id=note['id']) }}">
+        <h3>{{ note['title'] }}</h3>
+        <p class="preview">{{ note['content'][:120] }}{% if note['content']|length > 120 %}...{% endif %}</p>
+        {% if note['tags'] %}
+          <div class="tags">
+            {% for tag in note['tags'].split(',') %}<span class="tag">{{ tag.strip() }}</span>{% endfor %}
+          </div>
+        {% endif %}
+        <span class="date">Updated {{ note['updated_at'] }}</span>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    {% if query %}No notes match "{{ query }}".
+    {% else %}No notes yet. Click <strong>+ New Note</strong> to create your first one.{% endif %}
+  </div>
+{% endif %}
+
+{% endblock %}
